@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projexa - Organisation de Projets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Toolbar -->
+<header class="toolbar">
+  <div class="toolbar-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/>
+      <line x1="12" y1="7.5" x2="5" y2="16.5"/><line x1="12" y1="7.5" x2="19" y2="16.5"/>
+      <line x1="7.5" y1="19" x2="16.5" y2="19"/>
+    </svg>
+    <span>Projexa</span>
+  </div>
+
+  <div class="toolbar-group new-node-wrap">
+    <button class="toolbar-btn" onclick="U.toggleNewNodeDropdown()" title="Nouveau n&#x153;ud (N)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="2" x2="8" y2="14"/><line x1="2" y1="8" x2="14" y2="8"/></svg>
+    </button>
+    <div class="new-node-dropdown" id="newNodeDropdown">
+      <div class="new-node-dropdown-item" onclick="N.createNodeAtCenter('text')">&#x1F4DD; Texte</div>
+      <div class="new-node-dropdown-item" onclick="N.createNodeAtCenter('image')">&#x1F5BC; Image</div>
+      <div class="new-node-dropdown-item" onclick="N.createNodeAtCenter('video')">&#x1F3AC; Vid&#xE9;o</div>
+      <div class="new-node-dropdown-item" onclick="N.createNodeAtCenter('link')">&#x1F517; Lien</div>
+      <div class="new-node-dropdown-item" onclick="N.createNodeAtCenter('document')">&#x1F4C4; Document</div>
+      <div class="new-node-dropdown-item" onclick="N.createNodeAtCenter('folder')">&#x1F4C1; Dossier</div>
+    </div>
+    <button class="toolbar-btn" onclick="N.deleteSelected()" title="Supprimer (Del)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg>
+    </button>
+    <div class="toolbar-separator"></div>
+    <button class="toolbar-btn" onclick="I.fitToScreen()" title="Ajuster">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="1"/><circle cx="8" cy="8" r="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="2" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="14" y2="8"/></svg>
+    </button>
+    <button class="toolbar-btn" onclick="I.resetView()" title="R&#xE9;initialiser la vue">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><line x1="8" y1="2" x2="8" y2="8"/><line x1="8" y1="8" x2="12" y2="8"/></svg>
+    </button>
+  </div>
+
+  <div class="toolbar-group">
+    <button class="toolbar-btn" onclick="I.zoomIn()" title="Zoom +">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="4"/><line x1="10" y1="10" x2="14" y2="14"/><line x1="7" y1="5" x2="7" y2="9"/><line x1="5" y1="7" x2="9" y2="7"/></svg>
+    </button>
+    <span class="zoom-display" id="zoomDisplay">100%</span>
+    <button class="toolbar-btn" onclick="I.zoomOut()" title="Zoom -">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="4"/><line x1="10" y1="10" x2="14" y2="14"/><line x1="5" y1="7" x2="9" y2="7"/></svg>
+    </button>
+  </div>
+
+  <div class="toolbar-group">
+    <button class="toolbar-btn-label" onclick="U.toggleSidebar()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="12" height="12" rx="1"/><line x1="11" y1="2" x2="11" y2="14"/></svg>
+      Propri&#xE9;t&#xE9;s
+    </button>
+    <button class="toolbar-btn-label" onclick="U.toggleSettings()" title="Personnalisation">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2.5"/><path d="M8,1.5 L8,3.5 M8,12.5 L8,14.5 M1.5,8 L3.5,8 M12.5,8 L14.5,8 M3.4,3.4 L4.8,4.8 M11.2,11.2 L12.6,12.6 M3.4,12.6 L4.8,11.2 M11.2,4.8 L12.6,3.4"/></svg>
+      Personnaliser
+    </button>
+  </div>
+
+  <div class="toolbar-group">
+    <button class="toolbar-btn-label" onclick="U.exportData()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4,12 4,14 12,14 12,12"/><line x1="8" y1="2" x2="8" y2="10"/><polyline points="5,7 8,10 11,7"/></svg>
+      Export
+    </button>
+    <button class="toolbar-btn-label" onclick="document.getElementById('importFile').click()">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="12,12 12,14 4,14 4,12"/><line x1="8" y1="10" x2="8" y2="2"/><polyline points="11,7 8,4 5,7"/></svg>
+      Import
+    </button>
+    <button class="toolbar-btn-label" onclick="U.resetProject()" title="Nouveau projet vierge">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4,8 C4,4.686 6.686,2 10,2 C13.314,2 16,4.686 16,8 C16,11.314 13.314,14 10,14 L8,14"/><polyline points="8,14 11,11 8,8"/></svg>
+      Nouveau
+    </button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="U.importData(event)">
+  </div>
+</header>
+
+<!-- Breadcrumb -->
+<nav class="breadcrumb" id="breadcrumb"></nav>
+
+<!-- Canvas -->
+<div class="canvas-container" id="canvasContainer">
+  <div class="canvas" id="canvas">
+    <div class="canvas-grid" id="canvasGrid"></div>
+    <div class="connections-layer" id="connectionsLayer">
+      <svg id="connectionsSvg"><defs>
+        <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6"/>
+        </marker>
+      </defs></svg>
+    </div>
+  </div>
+</div>
+
+<!-- Context Menu -->
+<div class="context-menu" id="contextMenu">
+  <div class="context-menu-item" onclick="N.createNodeFromCtx('text')">&#x1F4DD; Nouveau texte</div>
+  <div class="context-menu-item" onclick="N.createNodeFromCtx('image')">&#x1F5BC; Nouvelle image</div>
+  <div class="context-menu-item" onclick="N.createNodeFromCtx('video')">&#x1F3AC; Nouvelle vid&#xE9;o</div>
+  <div class="context-menu-item" onclick="N.createNodeFromCtx('link')">&#x1F517; Nouveau lien</div>
+  <div class="context-menu-item" onclick="N.createNodeFromCtx('document')">&#x1F4C4; Nouveau document</div>
+  <div class="context-menu-item" onclick="N.createNodeFromCtx('folder')">&#x1F4C1; Nouveau dossier</div>
+  <div class="context-menu-sep"></div>
+  <div class="context-menu-item" id="ctxSubpage" onclick="N.openSubpage(I.contextTargetId)">&#x2B07; Ouvrir sous-page</div>
+  <div class="context-menu-item" id="ctxEdit" onclick="N.editSelected()">&#x270F; Modifier <span class="shortcut">F2</span></div>
+  <div class="context-menu-item" id="ctxDuplicate" onclick="N.duplicateSelected()">&#x1F4CB; Dupliquer <span class="shortcut">Ctrl+D</span></div>
+  <div class="context-menu-sep"></div>
+  <div class="context-menu-item" id="ctxConnect" onclick="I.toggleConnectionMode(store.selectedId)">&#x1F517; Connecter</div>
+  <div class="context-menu-item danger" id="ctxDisconnect" onclick="deleteSelectedEdge()" style="display:none">&#x1F5D1; Supprimer la connexion <span class="shortcut">Del</span></div>
+  <div class="context-menu-item" id="ctxUpload" onclick="U.triggerFileUpload(store.selectedId)">&#x1F4C2; Importer un fichier</div>
+  <div class="context-menu-sep"></div>
+  <div class="context-menu-item danger" id="ctxDelete" onclick="N.deleteSelected()">&#x1F5D1; Supprimer <span class="shortcut">Del</span></div>
+</div>
+
+<!-- Sidebar (Properties) -->
+<div class="sidebar" id="sidebar">
+  <h3>Propri&#xE9;t&#xE9;s</h3>
+  <div class="sidebar-section">
+    <label>Type</label>
+    <select id="propType" onchange="U.updateSelectedProp('type', this.value)">
+      <option value="text">&#x1F4DD; Texte</option>
+      <option value="image">&#x1F5BC; Image</option>
+      <option value="video">&#x1F3AC; Vid&#xE9;o</option>
+      <option value="link">&#x1F517; Lien</option>
+      <option value="document">&#x1F4C4; Document</option>
+      <option value="folder">&#x1F4C1; Dossier</option>
+    </select>
+  </div>
+  <div class="sidebar-section">
+    <label>Titre</label>
+    <input type="text" id="propTitle" oninput="U.updateSelectedProp('title', this.value)">
+  </div>
+  <div class="sidebar-section" id="propContentGroup">
+    <label>Description</label>
+    <textarea id="propContent" oninput="U.updateSelectedProp('content', this.value)"></textarea>
+  </div>
+  <div class="sidebar-section" id="propUrlGroup" style="display:none">
+    <label>URL</label>
+    <input type="text" id="propUrl" oninput="U.updateSelectedProp('url', this.value)" placeholder="https://...">
+  </div>
+  <div class="sidebar-section" id="propPathGroup" style="display:none">
+    <label>Chemin du dossier</label>
+    <input type="text" id="propPath" oninput="U.updateSelectedProp('path', this.value)" placeholder="C:/Users/...">
+  </div>
+  <div class="sidebar-section" id="propFileGroup" style="display:none">
+    <label>Fichier import&#xE9;</label>
+    <div id="propFileInfo"></div>
+  </div>
+  <div class="sidebar-section">
+    <label>Statut</label>
+    <select id="propStatus" onchange="U.updateSelectedProp('status', this.value)">
+      <option value="todo">&#xE0; faire</option>
+      <option value="wip">En cours</option>
+      <option value="done">Termin&#xE9;</option>
+    </select>
+  </div>
+  <div class="sidebar-section">
+    <label>Couleur</label>
+    <div class="color-options" id="colorOptions"></div>
+  </div>
+</div>
+
+<!-- Settings Panel -->
+<div class="settings-panel" id="settingsPanel">
+  <div class="settings-header">
+    <h3>Personnalisation</h3>
+    <button class="settings-close" onclick="U.closeSettings()">&#x2715;</button>
+  </div>
+
+  <div class="settings-section">
+    <label>Couleur de fond</label>
+    <div class="settings-color-row">
+      <input type="color" id="setBgColor" value="#1a1a2e" onchange="U.updateSetting('bgColor', this.value)">
+      <input type="text" id="setBgColorText" value="#1a1a2e" oninput="document.getElementById('setBgColor').value=this.value;U.updateSetting('bgColor',this.value)">
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <label>Couleur de la grille</label>
+    <div class="settings-color-row">
+      <input type="color" id="setGridColor" value="#2a3a5c" onchange="U.updateSetting('gridColor', this.value)">
+      <input type="text" id="setGridColorText" value="#2a3a5c" oninput="document.getElementById('setGridColor').value=this.value;U.updateSetting('gridColor',this.value)">
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <label>
+      <input type="checkbox" id="setShowGrid" onchange="U.updateSetting('showGrid', this.checked)">
+      Afficher la grille
+    </label>
+  </div>
+
+  <div class="settings-section">
+    <label>Taille de la grille <span id="setGridSizeVal">40px</span></label>
+    <input type="range" id="setGridSize" min="10" max="120" value="40" oninput="U.updateSetting('gridSize', parseInt(this.value))">
+  </div>
+
+  <div class="settings-section">
+    <label>Couleur par d&#xE9;faut des n&#x153;uds</label>
+    <div class="settings-color-row">
+      <input type="color" id="setDefColor" value="#6c63ff" onchange="U.updateSetting('defaultNodeColor', this.value)">
+      <input type="text" id="setDefColorText" value="#6c63ff" oninput="document.getElementById('setDefColor').value=this.value;U.updateSetting('defaultNodeColor',this.value)">
+    </div>
+  </div>
+
+  <div class="settings-section">
+    <label>Coins arrondis <span id="setBorderRadiusVal">12px</span></label>
+    <input type="range" id="setBorderRadius" min="0" max="24" value="12" oninput="U.updateSetting('nodeBorderRadius', parseInt(this.value))">
+  </div>
+
+  <div class="settings-section" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+    <button class="sidebar-file-btn" onclick="U.resetProject()" style="width:100%;background:rgba(255,71,87,0.15);color:var(--danger)">&#x1F5D1; Nouveau projet (tout effacer)</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+<div class="hint">&#x2726; Clic droit &#xB7; Double-clic n&#x153;ud = sous-page &#xB7; Molette zoom</div>
+
+<!-- Scripts (ordre important) -->
+<script src="js/utils.js"></script>
+<script src="js/state.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/interactions.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
